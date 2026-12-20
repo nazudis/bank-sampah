@@ -15,8 +15,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { toUserMessage } from '@/lib/errors';
 import { formatBerat, formatRupiah, formatTanggal } from '@/lib/format';
 
-const GREEN = '#1E8E3E';
-
 export default function BerandaScreen() {
   const { user } = useAuth();
   const theme = useTheme();
@@ -61,7 +59,7 @@ export default function BerandaScreen() {
                   right={
                     <ThemedText
                       type="smallBold"
-                      style={[{ color: setoran ? GREEN : theme.danger }, batal && styles.strike]}>
+                      style={[{ color: setoran ? theme.success : theme.danger }, batal && styles.strike]}>
                       {setoran ? '+' : '\u2212'}{formatRupiah(t.total)}
                     </ThemedText>
                   }

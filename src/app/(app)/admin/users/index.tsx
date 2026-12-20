@@ -33,10 +33,15 @@ export default function UsersScreen() {
         text: target.aktif ? 'Nonaktifkan' : 'Aktifkan',
         style: target.aktif ? 'destructive' : 'default',
         onPress: async () => {
-          const done = await run(async () => {
-            await setUserAktif(db, me, target.id, !target.aktif);
-            return true;
-          });
+          const done = await run(
+            async () => {
+              await setUserAktif(db, me, target.id, !target.aktif);
+              return true;
+            },
+            target.aktif
+              ? { confirm: { title: 'Nonaktifkan user?', message: `${target.nama} tidak akan bisa masuk lagi.` } }
+              : undefined,
+          );
           if (done) reload();
         },
       },

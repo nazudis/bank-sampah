@@ -16,6 +16,7 @@ export const Colors = {
     textSecondary: '#60646C',
     primary: '#208AEF',
     danger: '#D93025',
+    success: '#1E8E3E',
   },
   dark: {
     text: '#ffffff',
@@ -25,6 +26,7 @@ export const Colors = {
     textSecondary: '#B0B4BA',
     primary: '#208AEF',
     danger: '#D93025',
+    success: '#1E8E3E',
   },
 } as const;
 

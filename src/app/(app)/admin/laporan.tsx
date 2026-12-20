@@ -34,10 +34,15 @@ export default function LaporanScreen() {
   const [period, setPeriod] = useState(currentMonth);
   const now = currentMonth();
   const isCurrent = period.year * 12 + period.month >= now.year * 12 + now.month;
-  const { data, error, loading } = useFocusQuery(
-    (db) => (user ? getRekapBulanan(db, user, period.year, period.month) : Promise.reject(new Error('no user'))),
-    [user?.id, period.year, period.month],
+  const periodKey = `${period.year}-${period.month}`;
+  const { data: result, error, loading } = useFocusQuery(
+    async (db) => {
+      if (!user) throw new Error('no user');
+      return { key: periodKey, rekap: await getRekapBulanan(db, user, period.year, period.month) };
+    },
+    [user?.id, periodKey],
   );
+  const data = result?.key === periodKey ? result.rekap : undefined;
   const kosong = data && data.jumlahTransaksiAktif === 0 && data.jumlahDibatalkan === 0;
 
   return (
@@ -54,7 +59,7 @@ export default function LaporanScreen() {
       {error ? (
         <EmptyState message={toUserMessage(error)} />
       ) : !data ? (
-        loading ? <EmptyState message="Memuat..." /> : null
+        <EmptyState message="Memuat..." />
       ) : kosong ? (
         <EmptyState message="Tidak ada transaksi di bulan ini" />
       ) : (
