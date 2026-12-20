@@ -70,6 +70,22 @@ export default function NasabahDetailScreen() {
         <ThemedText type="small" themeColor="textSecondary">No. HP: {nasabah.noHp ?? '-'}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">Alamat: {nasabah.alamat ?? '-'}</ThemedText>
       </View>
+      {nasabah.aktif ? (
+        <View style={styles.actions}>
+          <View style={styles.flex}>
+            <Button
+              title="Setor"
+              onPress={() => router.push({ pathname: '/setoran/baru', params: { nasabahId: String(nasabah.id) } })}
+            />
+          </View>
+          <View style={styles.flex}>
+            <Button
+              title="Tarik"
+              onPress={() => router.push({ pathname: '/penarikan/baru', params: { nasabahId: String(nasabah.id) } })}
+            />
+          </View>
+        </View>
+      ) : null}
       <Button
         title="Edit"
         variant="secondary"
@@ -93,6 +109,7 @@ export default function NasabahDetailScreen() {
                 key={t.id}
                 title={t.tipe === 'setoran' ? 'Setoran' : 'Penarikan'}
                 subtitle={formatTanggal(t.tanggal) + (batal ? ' · Dibatalkan' : '')}
+                onPress={() => router.push({ pathname: '/transaksi/[id]', params: { id: String(t.id) } })}
                 right={
                   <ThemedText type="smallBold" style={batal ? styles.strike : undefined}>
                     {formatRupiah(t.total)}
@@ -111,5 +128,7 @@ const styles = StyleSheet.create({
   card: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.one },
   info: { gap: Spacing.one },
   list: { gap: Spacing.two },
+  actions: { flexDirection: 'row', gap: Spacing.two },
+  flex: { flex: 1 },
   strike: { textDecorationLine: 'line-through' },
 });

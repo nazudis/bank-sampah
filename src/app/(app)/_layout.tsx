@@ -7,6 +7,9 @@ export default function AppLayout() {
       <Stack.Screen name="akun/ganti-password" options={{ title: 'Ganti Password' }} />
       <Stack.Screen name="nasabah/[id]" options={{ title: 'Detail Nasabah' }} />
       <Stack.Screen name="nasabah/form" options={{ title: 'Form Nasabah' }} />
+      <Stack.Screen name="setoran/baru" options={{ title: 'Setoran Baru' }} />
+      <Stack.Screen name="penarikan/baru" options={{ title: 'Penarikan Baru' }} />
+      <Stack.Screen name="transaksi/[id]" options={{ title: 'Detail Transaksi' }} />
       {/* Task 13: tambahkan <Stack.Protected guard={user?.role === 'admin'}> berisi screen `admin`. */}
     </Stack>
   );
