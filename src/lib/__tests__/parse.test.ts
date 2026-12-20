@@ -9,3 +9,7 @@ test.each([
   ['10000', 10000], ['10.000', 10000], ['Rp 10.000', 10000], ['rp10.000', 10000], [' 1.250.000 ', 1250000], ['0', 0],
 ])('parseRupiah(%p) = %p', (i, o) => expect(parseRupiah(i)).toBe(o));
 test.each(['', 'abc', '10,5', '-500', '1.00.0'])('parseRupiah(%p) = null', (i) => expect(parseRupiah(i)).toBeNull());
+test.each(['99999999999999999999', '9'.repeat(400), '99.999.999.999.999.999.999'])(
+  'parseRupiah(%p) = null (di luar integer aman)', (i) => expect(parseRupiah(i)).toBeNull());
+test.each(['99999999999999999999', '9'.repeat(400), '9999999999999999,999'])(
+  'parseBeratKgToGram(%p) = null (di luar integer aman)', (i) => expect(parseBeratKgToGram(i)).toBeNull());
