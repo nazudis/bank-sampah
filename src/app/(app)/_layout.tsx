@@ -1,6 +1,9 @@
 import { Stack } from 'expo-router';
 
+import { useAuth } from '@/features/auth/auth-context';
+
 export default function AppLayout() {
+  const { user } = useAuth();
   return (
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -10,7 +13,9 @@ export default function AppLayout() {
       <Stack.Screen name="setoran/baru" options={{ title: 'Setoran Baru' }} />
       <Stack.Screen name="penarikan/baru" options={{ title: 'Penarikan Baru' }} />
       <Stack.Screen name="transaksi/[id]" options={{ title: 'Detail Transaksi' }} />
-      {/* Task 13: tambahkan <Stack.Protected guard={user?.role === 'admin'}> berisi screen `admin`. */}
+      <Stack.Protected guard={user?.role === 'admin'}>
+        <Stack.Screen name="admin" options={{ headerShown: false }} />
+      </Stack.Protected>
     </Stack>
   );
 }
