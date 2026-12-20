@@ -15,8 +15,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { toUserMessage } from '@/lib/errors';
 import { formatRupiah, formatTanggal } from '@/lib/format';
 
-const GREEN = '#1E8E3E';
-
 type Option<T> = { label: string; value: T | undefined };
 const TIPE: Option<TipeTransaksi>[] = [
   { label: 'Semua', value: undefined },
@@ -80,7 +78,7 @@ export default function TransaksiScreen() {
                 right={
                   <ThemedText
                     type="smallBold"
-                    style={[{ color: setoran ? GREEN : theme.danger }, batal && styles.strike]}>
+                    style={[{ color: setoran ? theme.success : theme.danger }, batal && styles.strike]}>
                     {setoran ? '+' : '\u2212'}{formatRupiah(item.total)}
                   </ThemedText>
                 }

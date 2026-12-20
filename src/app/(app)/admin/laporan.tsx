@@ -35,7 +35,7 @@ export default function LaporanScreen() {
   const now = currentMonth();
   const isCurrent = period.year * 12 + period.month >= now.year * 12 + now.month;
   const periodKey = `${period.year}-${period.month}`;
-  const { data: result, error, loading } = useFocusQuery(
+  const { data: result, error } = useFocusQuery(
     async (db) => {
       if (!user) throw new Error('no user');
       return { key: periodKey, rekap: await getRekapBulanan(db, user, period.year, period.month) };
