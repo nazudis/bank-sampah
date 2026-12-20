@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { AppError } from '@/lib/errors';
 import { useDb } from '@/hooks/use-db';
 
 import { expoHasher } from './expo-hasher';
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const throttle = useRef(createLoginThrottle());
   const [status, setStatus] = useState<Status>('loading');
   const [user, setUser] = useState<User | null>(null);
+  const [initError, setInitError] = useState<unknown>(null);
 
   useEffect(() => {
     let active = true;
@@ -41,10 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(found);
       setStatus(found ? 'signed-in' : 'signed-out');
     })().catch((e) => {
-      if (active) {
-        setStatus('signed-out');
-        console.error(e);
-      }
+      if (active) setInitError(e ?? new Error('init gagal'));
     });
     return () => {
       active = false;
@@ -73,12 +72,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('signed-out');
       },
       async changePassword(oldPw, newPw) {
-        if (!user) return;
+        if (!user) throw new AppError('AUTH_FAILED', 'Sesi berakhir, silakan masuk kembali.');
         await users.changePassword(db, expoHasher, user, oldPw, newPw);
       },
     }),
     [db, signIn, status, user],
   );
+
+  // Dilempar saat render supaya ErrorBoundary root menampilkan "Coba lagi".
+  if (initError) throw initError;
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

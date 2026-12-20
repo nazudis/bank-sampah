@@ -16,7 +16,7 @@ export function Button({ title, variant = 'primary', loading, disabled, onPress 
   const theme = useTheme();
   const inactive = disabled || loading;
   const bg =
-    variant === 'primary' ? '#208AEF' : variant === 'danger' ? '#D93025' : theme.backgroundElement;
+    variant === 'primary' ? theme.primary : variant === 'danger' ? theme.danger : theme.backgroundElement;
   const fg = variant === 'secondary' ? theme.text : '#ffffff';
 
   return (

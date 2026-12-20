@@ -16,6 +16,7 @@ export function useFocusQuery<T>(fn: (db: Db) => Promise<T>, deps: unknown[]) {
     useCallback(() => {
       let active = true;
       setLoading(true);
+      setError(undefined);
       fn(db)
         .then((result) => {
           if (!active) return;

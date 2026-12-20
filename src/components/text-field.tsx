@@ -16,12 +16,12 @@ export function TextField({ label, error, style, ...rest }: Props) {
         placeholderTextColor={theme.textSecondary}
         style={[
           styles.input,
-          { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: error ? '#D93025' : 'transparent' },
+          { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: error ? theme.danger : 'transparent' },
           style,
         ]}
         {...rest}
       />
-      {error ? <ThemedText type="small" style={styles.error}>{error}</ThemedText> : null}
+      {error ? <ThemedText type="small" style={{ color: theme.danger }}>{error}</ThemedText> : null}
     </View>
   );
 }
@@ -35,5 +35,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     fontSize: 16,
   },
-  error: { color: '#D93025' },
 });

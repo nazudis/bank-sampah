@@ -16,6 +16,9 @@ import { AppError, toUserMessage } from '@/lib/errors';
 SplashScreen.preventAutoHideAsync();
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
   const message = error instanceof AppError ? toUserMessage(error) : 'Gagal membuka database.';
   return (
     <ThemedView style={styles.error}>
