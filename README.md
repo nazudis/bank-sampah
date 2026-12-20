@@ -1,56 +1,74 @@
-# Welcome to your Expo app 👋
+# Bank Sampah
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi mobile (Android/iOS) untuk petugas bank sampah. Aplikasi mencatat nasabah, setoran sampah yang ditimbang dan dihargai per kg, saldo tabungan nasabah, serta penarikan saldo. Dibuat dengan Expo SDK 58, React Native, Expo Router, dan TypeScript. Semua data disimpan lokal di SQLite pada satu perangkat, tanpa backend.
 
-## Get started
+Proyek tugas mata kuliah Pemrograman Fullstack.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Cara menjalankan
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Lalu buka di **Expo Go** (Android/iOS) dengan memindai QR code. Aplikasi hanya menargetkan Android dan iOS, web tidak didukung (`expo-secure-store` tidak tersedia di web).
 
-### Other setup steps
+Saat pertama dibuka dengan data kosong, aplikasi menampilkan layar untuk membuat akun Admin.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Cara test
 
-## Learn more
+```bash
+npm test             # Jest (TZ=Asia/Jakarta)
+npx tsc --noEmit     # typecheck
+npx expo lint        # lint
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Catatan: pada clone baru, jalankan `npx expo start` sekali dulu agar typed routes (`.expo/types`) dibuat. Tanpa itu `tsc` belum bisa lulus.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Fitur dan role
 
-## Join the community
+Ada dua role: **Admin** dan **Petugas**. Nasabah tidak memakai aplikasi.
 
-Join our community of developers creating universal apps.
+| Fitur | Admin | Petugas |
+|---|:-:|:-:|
+| Kelola nasabah (tambah, edit, nonaktif/aktifkan) | Ya | Ya |
+| Catat setoran (multi-jenis) dan penarikan | Ya | Ya |
+| Dashboard, riwayat, detail transaksi | Ya | Ya |
+| Lihat daftar jenis sampah dan harga | Ya | Ya |
+| Ganti password sendiri | Ya | Ya |
+| Kelola jenis sampah dan harga | Ya | Tidak |
+| Void transaksi (dengan alasan) | Ya | Tidak |
+| Laporan bulanan | Ya | Tidak |
+| Kelola user (tambah petugas, reset password, nonaktif/aktifkan) | Ya | Tidak |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Hak akses ditegakkan di dua lapis: guard navigasi Expo Router (`Stack.Protected`) dan pengecekan role di service (`FORBIDDEN`). Sesi login disimpan di `expo-secure-store` dan bertahan setelah aplikasi ditutup. Login dikunci 30 detik setelah 5 kali gagal berturut-turut.
+
+## Struktur folder
+
+```
+src/app/          route Expo Router (hanya layar dan layout)
+src/features/     logika bisnis per fitur (auth, nasabah, jenis-sampah, transaksi, laporan)
+src/db/           migrasi, tipe, dan serialisasi database SQLite
+src/lib/          util murni (format, parse, error, like)
+src/components/   komponen UI bersama
+src/hooks/        hook React (db, tema, aksi, query)
+```
+
+Service di `src/features` menerima antarmuka `Db` dan `Hasher`, sehingga bisa dites di Jest dengan `node:sqlite` in-memory.
+
+## Keterbatasan
+
+- **Hashing password:** memakai salt acak 16 byte per user dan SHA-256 yang diiterasi berkali-kali lewat `expo-crypto`. Ini lebih lemah daripada bcrypt/argon2 karena `expo-crypto` tidak menyediakan KDF. Untuk cakupan tugas ini masih dapat diterima, tetapi tidak disarankan untuk produksi.
+- **Data lokal saja:** tidak ada backup/restore dan tidak ada sinkronisasi. Jika aplikasi dihapus (uninstall) atau data Expo Go dibersihkan, seluruh data hilang.
+
+## Checklist uji manual
+
+Jalankan di Expo Go (Android/iOS) mulai dari data kosong:
+
+1. Buka aplikasi pertama kali, lalu buat Admin.
+2. Admin menambah jenis sampah (plastik, kertas) dan satu Petugas.
+3. Logout, lalu login sebagai Petugas. Pastikan menu Admin tidak tampil.
+4. Tambah nasabah, catat setoran 2 jenis, lalu catat penarikan sebagian. Cek saldo.
+5. Coba penarikan melebihi saldo. Penarikan harus ditolak.
+6. Login sebagai Admin. Void penarikan dan cek saldo naik. Lihat laporan bulan ini.
+7. Tutup aplikasi sepenuhnya, lalu buka lagi. Sesi harus tetap login.
