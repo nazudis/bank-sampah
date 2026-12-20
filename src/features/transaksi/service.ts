@@ -223,3 +223,28 @@ export async function getTransaksiDetail(db: Db, id: number): Promise<TransaksiD
     voidAt: row.void_at,
   };
 }
+
+export async function voidTransaksi(db: Db, actor: Actor, id: number, reason: string, now = new Date()): Promise<void> {
+  assertCan(actor, 'transaksi.void');
+  const trimmed = reason.trim();
+  if (trimmed.length < 5) throw validation({ reason: 'Alasan minimal 5 karakter' });
+
+  await db.withTransactionAsync(async () => {
+    const t = await db.getFirstAsync<{ nasabah_id: number; tipe: TipeTransaksi; total: number; status: StatusTransaksi }>(
+      'SELECT nasabah_id, tipe, total, status FROM transaksi WHERE id = ?',
+      [id],
+    );
+    if (!t) throw new AppError('NOT_FOUND', NOT_FOUND_MESSAGE);
+    if (t.status !== 'aktif') throw new AppError('CONFLICT', 'Transaksi sudah dibatalkan.');
+    if (t.tipe === 'setoran') {
+      const saldo = await getSaldo(db, t.nasabah_id);
+      if (saldo - t.total < 0) {
+        throw new AppError('INSUFFICIENT_BALANCE', 'Saldo tidak cukup. Batalkan penarikan terkait terlebih dahulu.');
+      }
+    }
+    await db.runAsync(
+      "UPDATE transaksi SET status = 'dibatalkan', void_by = ?, void_reason = ?, void_at = ? WHERE id = ?",
+      [actor.id, trimmed, now.toISOString(), id],
+    );
+  });
+}
