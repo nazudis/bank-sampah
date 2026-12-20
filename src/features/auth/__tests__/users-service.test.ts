@@ -159,3 +159,28 @@ test('setUserAktif dapat mengaktifkan kembali', async () => {
   await setUserAktif(db, a, p.id, true);
   expect(await getActiveUser(db, p.id)).toMatchObject({ id: p.id });
 });
+
+test('dua setupAdmin bersamaan: hanya satu yang berhasil', async () => {
+  const db = await createTestDb();
+  const results = await Promise.allSettled([
+    setupAdmin(db, nodeHasher, { nama: 'Admin Satu', username: 'admin1', password: 'rahasia1' }),
+    setupAdmin(db, nodeHasher, { nama: 'Admin Dua', username: 'admin2', password: 'rahasia1' }),
+  ]);
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  expect(await countUsers(db)).toBe(1);
+});
+
+test('dua createPetugas bersamaan dengan username sama: hanya satu baris', async () => {
+  const db = await createTestDb();
+  const a = await seedAdmin(db);
+  const input = { nama: 'Budi Santoso', username: 'budi', password: 'rahasia1' };
+  const results = await Promise.allSettled([
+    createPetugas(db, nodeHasher, a, input),
+    createPetugas(db, nodeHasher, a, input),
+  ]);
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+  expect(rejected.reason).toBeDefined();
+  const row = await db.getFirstAsync<{ n: number }>("SELECT COUNT(*) AS n FROM users WHERE username = 'budi'");
+  expect(row?.n).toBe(1);
+});

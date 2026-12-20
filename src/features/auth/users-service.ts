@@ -55,30 +55,49 @@ export async function countUsers(db: Db): Promise<number> {
   return row?.n ?? 0;
 }
 
-async function insertUser(db: Db, hasher: Hasher, input: UserInput, role: Role): Promise<User> {
-  const username = normalizeUsername(input.username);
-  const errors = validateInput(input, username);
-  throwIfErrors(errors);
+function isUsernameUnique(e: unknown): boolean {
+  const msg = (e as { message?: unknown } | null)?.message;
+  return typeof msg === 'string' && /UNIQUE constraint failed: users\.username/i.test(msg);
+}
 
-  const dup = await db.getFirstAsync<{ id: number }>('SELECT id FROM users WHERE username = ?', [username]);
-  if (dup) throwIfErrors({ username: 'Username sudah dipakai' });
+async function insertUser(
+  db: Db,
+  hasher: Hasher,
+  input: UserInput,
+  role: Role,
+  opts: { onlyIfEmpty?: boolean } = {},
+): Promise<User> {
+  const username = normalizeUsername(input.username);
+  throwIfErrors(validateInput(input, username));
 
   const salt = hasher.randomHex(16);
   const hash = await hashPassword(hasher, input.password, salt);
   const createdAt = new Date().toISOString();
   const nama = input.nama.trim();
-  const res = await db.runAsync(
-    'INSERT INTO users (nama, username, password_hash, salt, role, aktif, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)',
-    [nama, username, hash, salt, role, createdAt],
-  );
-  return { id: res.lastInsertRowId, nama, username, role, aktif: true, createdAt };
+
+  let created: User | null = null;
+  try {
+    await db.withTransactionAsync(async () => {
+      if (opts.onlyIfEmpty && (await countUsers(db)) > 0) {
+        throw new AppError('CONFLICT', 'Admin sudah dibuat.');
+      }
+      const dup = await db.getFirstAsync<{ id: number }>('SELECT id FROM users WHERE username = ?', [username]);
+      if (dup) throwIfErrors({ username: 'Username sudah dipakai' });
+      const res = await db.runAsync(
+        'INSERT INTO users (nama, username, password_hash, salt, role, aktif, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)',
+        [nama, username, hash, salt, role, createdAt],
+      );
+      created = { id: res.lastInsertRowId, nama, username, role, aktif: true, createdAt };
+    });
+  } catch (e) {
+    if (isUsernameUnique(e)) throwIfErrors({ username: 'Username sudah dipakai' });
+    throw e;
+  }
+  return created as unknown as User;
 }
 
 export async function setupAdmin(db: Db, hasher: Hasher, input: UserInput): Promise<User> {
-  if ((await countUsers(db)) > 0) {
-    throw new AppError('CONFLICT', 'Admin sudah dibuat.');
-  }
-  return insertUser(db, hasher, input, 'admin');
+  return insertUser(db, hasher, input, 'admin', { onlyIfEmpty: true });
 }
 
 export async function login(

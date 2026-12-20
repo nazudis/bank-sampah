@@ -9,7 +9,7 @@ export const secureSessionStore: SessionStore = {
     const raw = await SecureStore.getItemAsync(KEY);
     if (raw === null) return null;
     const id = Number(raw);
-    return Number.isInteger(id) ? id : null;
+    return Number.isInteger(id) && id > 0 ? id : null;
   },
   async set(userId) {
     await SecureStore.setItemAsync(KEY, String(userId));
