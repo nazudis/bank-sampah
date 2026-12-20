@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penjelasan project Bank Sampah</title>
+<meta name="claude:search" content="Dokumen penjelasan teknis aplikasi mobile Bank Sampah (Expo React Native dan SQLite) untuk anggota tim. Berisi struktur folder, fitur dan role, skema database, router, logika bisnis, dan cara testing, dengan diagram arsitektur dan contoh kode yang bisa disalin. Mirip onboarding guide atau dokumentasi developer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf1);--sl:light-dark(#5b6573,#9aa5b1);--y:#ffd84a;--line:light-dark(#e3e7ec,#2a313a);--cb:light-dark(#f4f6f8,#171d24);--ac:light-dark(#b8860b,#ffd84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 16px;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 12px;font-weight:800}
+h3{font-size:19px;margin:28px 0 8px}
+p,li{max-width:70ch}
+.lead{font-size:18px;color:var(--sl)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.key{background:var(--y);color:#101418;padding:18px 20px;border-radius:6px}
+.key strong{display:block;font-size:17px}
+.key ol{margin:8px 0 0;padding-left:20px}
+.key code{background:rgba(16,20,24,.12);color:#101418}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;border-block:1px solid var(--line);padding:10px max(5vw,16px);position:sticky;top:0;background:var(--bg);z-index:2}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:14px}
+nav a:hover,nav a:focus-visible{background:var(--cb);outline:2px solid var(--ac)}
+section{border-top:1px solid var(--line)}
+svg{max-width:100%;height:auto;display:block}
+figure{margin:0}figcaption{font-size:14px;color:var(--sl);margin-top:8px}
+.code{border:1px solid var(--line);border-radius:6px;margin:12px 0 20px;background:var(--cb);overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);font:13px 'JetBrains Mono',monospace;color:var(--sl)}
+.bar span{overflow-wrap:anywhere}
+.copy{font:600 13px Manrope,sans-serif;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--ac)}
+pre{margin:0;padding:14px;overflow-x:auto;font:13.5px/1.55 'JetBrains Mono',monospace}
+code{font-family:'JetBrains Mono',monospace;font-size:.9em}
+p code,li code,td code{background:var(--cb);padding:1px 5px;border-radius:3px}
+.scrollx{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--sl)}
+.ya{font-weight:700}.tidak{color:var(--sl)}
+.steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;max-width:none}
+.steps b.n{width:32px;height:32px;border-radius:50%;background:var(--y);color:#101418;display:grid;place-items:center;font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.rules div{border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.rules b{display:block;margin-bottom:4px}
+.tree{font:14px/1.7 'JetBrains Mono',monospace;background:var(--cb);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;white-space:pre}
+.tree i{font-style:normal;color:var(--sl)}
+.dg text{font:13px Manrope,sans-serif;fill:currentColor}
+.dg .b{fill:var(--bg);stroke:currentColor;stroke-width:1.5}
+.dg .hl{fill:var(--y);stroke:#101418}
+.dg .hl+text,.dg text.dk{fill:#101418}
+.dg .sm{font-size:11.5px;fill:var(--sl)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sl)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="in hero">
+<div>
+<h1>Bank Sampah: cara aplikasinya bekerja</h1>
+<p class="lead">Aplikasi mobile Android/iOS untuk petugas bank sampah: mencatat nasabah, setoran sampah, saldo tabungan, dan penarikan. Dibuat dengan Expo SDK 58, React Native, Expo Router, dan TypeScript. Semua data tersimpan di SQLite di dalam HP, tanpa backend.</p>
+<div class="key"><strong>Tiga hal yang perlu kamu pegang sebelum membaca kode</strong>
+<ol>
+<li>Layar ada di <code>src/app</code>, logika bisnis ada di <code>src/features</code>. Layar tidak pernah menulis SQL.</li>
+<li>Saldo tidak disimpan. Saldo selalu dihitung dari transaksi yang aktif.</li>
+<li>Hak akses dicek dua kali: di navigasi dan di service.</li>
+</ol></div>
+</div>
+<figure>
+<svg class="dg" viewBox="0 0 520 400" role="img" aria-label="Lapisan aplikasi: layar memanggil hook, hook memanggil service, service memakai antarmuka Db yang diisi expo-sqlite di HP atau node:sqlite saat test.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="b" x="110" y="10" width="300" height="58" rx="6"/><text x="260" y="35" text-anchor="middle" font-weight="700">Layar (src/app)</text><text class="sm" x="260" y="54" text-anchor="middle">Expo Router: login, tab, form</text>
+<line x1="260" y1="68" x2="260" y2="100" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/><text class="sm" x="270" y="89">memanggil</text>
+<rect class="b" x="110" y="102" width="300" height="58" rx="6"/><text x="260" y="127" text-anchor="middle" font-weight="700">Hooks (src/hooks)</text><text class="sm" x="260" y="146" text-anchor="middle">useDb, useAction, useFocusQuery</text>
+<line x1="260" y1="160" x2="260" y2="192" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/><text class="sm" x="270" y="181">db + actor</text>
+<rect class="b hl" x="110" y="194" width="300" height="58" rx="6"/><text class="dk" x="260" y="219" text-anchor="middle" font-weight="700">Service (src/features)</text><text class="dk" x="260" y="238" text-anchor="middle" font-size="11.5">aturan bisnis, assertCan, SQL</text>
+<line x1="260" y1="252" x2="260" y2="284" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/><text class="sm" x="270" y="273">antarmuka Db</text>
+<rect class="b" x="10" y="286" width="230" height="58" rx="6"/><text x="125" y="311" text-anchor="middle" font-weight="700">expo-sqlite</text><text class="sm" x="125" y="330" text-anchor="middle">di HP, bank-sampah.db</text>
+<rect class="b" x="280" y="286" width="230" height="58" rx="6"/><text x="395" y="311" text-anchor="middle" font-weight="700">node:sqlite</text><text class="sm" x="395" y="330" text-anchor="middle">di Jest, database in-memory</text>
+<line x1="230" y1="252" x2="160" y2="284" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="290" y1="252" x2="360" y2="284" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+<text class="sm" x="260" y="380" text-anchor="middle">Service tidak tahu sedang jalan di HP atau di test.</text>
+</svg>
+<figcaption>Setiap lapisan hanya bicara ke lapisan di bawahnya. Karena service hanya bergantung pada antarmuka <code>Db</code>, logika bisnis bisa dites di laptop tanpa HP.</figcaption>
+</figure>
+</div></header>
+
+<nav class="scroll" aria-label="Bagian dokumen">
+<a href="#jalankan">Menjalankan</a><a href="#struktur">Struktur</a><a href="#fitur">Fitur dan role</a><a href="#database">Database</a><a href="#router">Router</a><a href="#bisnis">Logika bisnis</a><a href="#auth">Login</a><a href="#ui">Pola layar</a><a href="#test">Testing</a><a href="#aturan">Aturan main</a>
+</nav>
+
+<section id="jalankan" class="band"><div class="in">
+<h2>Menjalankan butuh tiga perintah</h2>
+<div class="code"><div class="bar"><span>terminal</span><button type="button" class="copy">Salin</button></div><pre><code>npm install
+npx expo start      # pindai QR code dengan Expo Go (Android/iOS)
+npm test            # 123 test, jalan dengan TZ=Asia/Jakarta</code></pre></div>
+<p>Saat pertama dibuka, database masih kosong, jadi aplikasi menampilkan layar <b>Buat Akun Admin</b>. Web tidak didukung karena <code>expo-secure-store</code> tidak ada di web. Pada clone baru, jalankan <code>npx expo start</code> sekali sebelum <code>npx tsc --noEmit</code> supaya tipe route (<code>.expo/types</code>) terbentuk.</p>
+</div></section>
+
+<section id="struktur" class="band"><div class="in">
+<h2>Struktur folder memisahkan layar dari logika</h2>
+<div class="tree">src/
+├─ app/            <i>route Expo Router: setiap file = satu layar</i>
+├─ features/       <i>logika bisnis per fitur, tanpa React</i>
+│  ├─ auth/        <i>login, hashing, role, sesi</i>
+│  ├─ nasabah/
+│  ├─ jenis-sampah/
+│  ├─ transaksi/   <i>setoran, penarikan, void, saldo</i>
+│  └─ laporan/     <i>rekap bulanan, dashboard</i>
+├─ db/             <i>skema, migrasi, antrian transaksi</i>
+├─ lib/            <i>fungsi murni: format, parse, error</i>
+├─ hooks/          <i>jembatan React ke service</i>
+└─ components/     <i>Button, TextField, Screen, NasabahPicker, ...</i>
+test/              <i>database test (node:sqlite) dan data contoh</i>
+docs/superpowers/  <i>spec dan rencana implementasi</i></div>
+<p>Aturannya: file di <code>src/features</code> tidak boleh mengimpor <code>react</code>, <code>react-native</code>, atau <code>expo-*</code>. Pengecualiannya hanya file adapter yang namanya diawali <code>expo-</code> dan <code>auth-context.tsx</code>. Inilah yang membuat service bisa dites tanpa HP.</p>
+</div></section>
+
+<section id="fitur" class="band"><div class="in">
+<h2>Dua role: Admin mengatur, Petugas melayani</h2>
+<p>Nasabah tidak memakai aplikasi. Yang login hanya Admin dan Petugas.</p>
+<div class="scrollx"><table class="stack">
+<thead><tr><th>Fitur</th><th>Admin</th><th>Petugas</th></tr></thead>
+<tbody>
+<tr><td>Kelola nasabah (tambah, edit, nonaktif)</td><td class="ya">Ya</td><td class="ya">Ya</td></tr>
+<tr><td>Catat setoran (banyak jenis sekaligus) dan penarikan</td><td class="ya">Ya</td><td class="ya">Ya</td></tr>
+<tr><td>Beranda, riwayat, dan detail transaksi</td><td class="ya">Ya</td><td class="ya">Ya</td></tr>
+<tr><td>Ganti password sendiri</td><td class="ya">Ya</td><td class="ya">Ya</td></tr>
+<tr><td>Kelola jenis sampah dan harga per kg</td><td class="ya">Ya</td><td class="tidak">Tidak</td></tr>
+<tr><td>Void (batalkan) transaksi dengan alasan</td><td class="ya">Ya</td><td class="tidak">Tidak</td></tr>
+<tr><td>Laporan bulanan</td><td class="ya">Ya</td><td class="tidak">Tidak</td></tr>
+<tr><td>Kelola user (tambah petugas, reset password, nonaktif)</td><td class="ya">Ya</td><td class="tidak">Tidak</td></tr>
+</tbody></table></div>
+<h3>Alur kerja harian petugas</h3>
+<ol class="steps">
+<li><b class="n">1</b><span>Nasabah datang membawa sampah. Petugas membuka <b>Setoran Baru</b>, memilih nasabah, lalu menambah baris per jenis sampah dengan beratnya (boleh pakai koma, misalnya <code>2,5</code> kg).</span></li>
+<li><b class="n">2</b><span>Aplikasi menghitung subtotal per baris dan totalnya secara langsung. Saat disimpan, harga per kg saat itu ikut dicatat ke transaksi.</span></li>
+<li><b class="n">3</b><span>Saldo nasabah naik. Saat nasabah ingin mengambil uang, petugas membuka <b>Penarikan Baru</b>. Penarikan yang melebihi saldo ditolak.</span></li>
+<li><b class="n">4</b><span>Kalau ada salah catat, Admin membatalkan (void) transaksi itu dengan alasan. Datanya tidak dihapus, hanya ditandai <code>dibatalkan</code>.</span></li>
+</ol>
+</div></section>
+
+<section id="database" class="band"><div class="in">
+<h2>Database: lima tabel, saldo tidak pernah disimpan</h2>
+<figure>
+<div class="scrollx"><svg class="dg" viewBox="0 0 760 250" style="min-width:560px" role="img" aria-label="Relasi tabel: nasabah dan users ke transaksi, transaksi ke setoran_detail, jenis_sampah ke setoran_detail.">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="b" x="10" y="20" width="170" height="80" rx="6"/><text x="95" y="44" text-anchor="middle" font-weight="700">nasabah</text><text class="sm" x="95" y="66" text-anchor="middle">kode NSB-0001, nama</text><text class="sm" x="95" y="84" text-anchor="middle">no_hp, alamat, aktif</text>
+<rect class="b" x="10" y="150" width="170" height="80" rx="6"/><text x="95" y="174" text-anchor="middle" font-weight="700">users</text><text class="sm" x="95" y="196" text-anchor="middle">username, role</text><text class="sm" x="95" y="214" text-anchor="middle">password_hash, salt</text>
+<rect class="b hl" x="290" y="70" width="190" height="110" rx="6"/><text class="dk" x="385" y="96" text-anchor="middle" font-weight="700">transaksi</text><text class="dk" x="385" y="118" text-anchor="middle" font-size="11.5">tipe: setoran | penarikan</text><text class="dk" x="385" y="138" text-anchor="middle" font-size="11.5">total (Rp), tanggal (UTC)</text><text class="dk" x="385" y="158" text-anchor="middle" font-size="11.5">status: aktif | dibatalkan</text>
+<rect class="b" x="580" y="20" width="170" height="80" rx="6"/><text x="665" y="44" text-anchor="middle" font-weight="700">setoran_detail</text><text class="sm" x="665" y="66" text-anchor="middle">berat_gram, subtotal</text><text class="sm" x="665" y="84" text-anchor="middle">harga_per_kg (salinan)</text>
+<rect class="b" x="580" y="150" width="170" height="80" rx="6"/><text x="665" y="174" text-anchor="middle" font-weight="700">jenis_sampah</text><text class="sm" x="665" y="196" text-anchor="middle">nama, harga_per_kg</text><text class="sm" x="665" y="214" text-anchor="middle">aktif</text>
+<line x1="180" y1="60" x2="288" y2="100" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/><text class="sm" x="200" y="68">punya banyak</text>
+<line x1="180" y1="190" x2="288" y2="150" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/><text class="sm" x="196" y="196">mencatat</text>
+<line x1="480" y1="100" x2="578" y2="60" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/><text class="sm" x="494" y="68">rincian setoran</text>
+<line x1="665" y1="150" x2="665" y2="102" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/><text class="sm" x="672" y="130">dipakai</text>
+</svg></div>
+<figcaption>Satu transaksi setoran punya satu baris <code>setoran_detail</code> per jenis sampah. Penarikan tidak punya rincian.</figcaption>
+</figure>
+<div class="rules">
+<div><b>Uang = INTEGER rupiah</b>Tidak ada desimal, jadi tidak ada salah pembulatan. <code>Rp 12.500</code> disimpan sebagai <code>12500</code>.</div>
+<div><b>Berat = INTEGER gram</b><code>2,5 kg</code> disimpan sebagai <code>2500</code>. Maksimal 1.000 kg per baris.</div>
+<div><b>Waktu = ISO UTC</b>Disimpan sebagai teks UTC, lalu laporan mengelompokkan per bulan menurut jam lokal HP.</div>
+<div><b>Tidak ada DELETE</b>Nasabah, user, dan jenis sampah dinonaktifkan. Transaksi dibatalkan, bukan dihapus.</div>
+<div><b>Harga dibekukan</b>Harga per kg disalin ke <code>setoran_detail</code>. Kalau Admin mengubah harga, setoran lama tidak berubah.</div>
+<div><b>Saldo dihitung</b>Saldo = jumlah setoran aktif dikurangi jumlah penarikan aktif. Tidak ada kolom saldo yang bisa tidak sinkron.</div>
+</div>
+<h3>Sampel skema</h3>
+<p>Skema dibuat oleh <code>migrate()</code> saat aplikasi dibuka. <code>CHECK</code> menjaga data tetap valid walaupun ada bug di kode.</p>
+<div class="code"><div class="bar"><span>src/db/migrations.ts</span><button type="button" class="copy">Salin</button></div><pre><code>CREATE TABLE transaksi (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nasabah_id INTEGER NOT NULL REFERENCES nasabah(id),
+  tipe TEXT NOT NULL CHECK (tipe IN (&#x27;setoran&#x27;,&#x27;penarikan&#x27;)),
+  total INTEGER NOT NULL CHECK (total &gt; 0),
+  tanggal TEXT NOT NULL,
+  catatan TEXT,
+  petugas_id INTEGER NOT NULL REFERENCES users(id),
+  status TEXT NOT NULL DEFAULT &#x27;aktif&#x27; CHECK (status IN (&#x27;aktif&#x27;,&#x27;dibatalkan&#x27;)),
+  void_by INTEGER REFERENCES users(id),
+  void_reason TEXT,
+  void_at TEXT
+);
+CREATE TABLE setoran_detail (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  transaksi_id INTEGER NOT NULL REFERENCES transaksi(id),
+  jenis_sampah_id INTEGER NOT NULL REFERENCES jenis_sampah(id),
+  berat_gram INTEGER NOT NULL CHECK (berat_gram &gt; 0),
+  harga_per_kg INTEGER NOT NULL,
+  subtotal INTEGER NOT NULL,
+  UNIQUE (transaksi_id, jenis_sampah_id)</code></pre></div>
+<p>Migrasi memakai <code>PRAGMA user_version</code> sebagai nomor versi, dan skema dibuat dalam satu transaksi supaya tidak setengah jadi kalau aplikasi mati di tengah jalan:</p>
+<div class="code"><div class="bar"><span>src/db/migrations.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export async function migrate(db: Db): Promise&lt;void&gt; {
+  await db.execAsync(&#x27;PRAGMA foreign_keys = ON&#x27;);
+  await db.execAsync(&#x27;PRAGMA journal_mode = WAL&#x27;);
+  const row = await db.getFirstAsync&lt;{ user_version: number }&gt;(&#x27;PRAGMA user_version&#x27;);
+  const current = row?.user_version ?? 0;
+  if (current &lt; 1) {
+    // Skema + user_version dalam satu transaksi agar migrasi atomik.
+    await db.execAsync(&#x27;BEGIN&#x27;);
+    try {
+      await db.execAsync(SCHEMA_V1);
+      await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
+      await db.execAsync(&#x27;COMMIT&#x27;);
+    } catch (e) {
+      await db.execAsync(&#x27;ROLLBACK&#x27;).catch(() =&gt; {});
+      throw e;
+    }
+  }
+}</code></pre></div>
+<h3>Rumus saldo</h3>
+<div class="code"><div class="bar"><span>src/features/transaksi/saldo.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export async function getSaldo(db: Db, nasabahId: number): Promise&lt;number&gt; {
+  const row = await db.getFirstAsync&lt;{ saldo: number }&gt;(
+    &quot;SELECT COALESCE(SUM(CASE tipe WHEN &#x27;setoran&#x27; THEN total ELSE -total END), 0) AS saldo FROM transaksi WHERE nasabah_id = ? AND status = &#x27;aktif&#x27;&quot;,
+    [nasabahId],
+  );
+  return row?.saldo ?? 0;
+}</code></pre></div>
+<p>Kode nasabah <code>NSB-0001</code> diambil dari <code>id</code>, di dalam transaksi yang sama dengan insert-nya:</p>
+<div class="code"><div class="bar"><span>src/features/nasabah/service.ts</span><button type="button" class="copy">Salin</button></div><pre><code>await db.withTransactionAsync(async () =&gt; {
+  const res = await db.runAsync(
+    &quot;INSERT INTO nasabah (kode, nama, no_hp, alamat, aktif, created_at) VALUES (&#x27;TMP-&#x27; || hex(randomblob(8)), ?, ?, ?, 1, ?)&quot;,
+    [v.nama, v.noHp, v.alamat, new Date().toISOString()],
+  );
+  id = res.lastInsertRowId;
+  await db.runAsync(&quot;UPDATE nasabah SET kode = printf(&#x27;NSB-%04d&#x27;, id) WHERE id = ?&quot;, [id]);</code></pre></div>
+</div></section>
+
+<section id="router" class="band"><div class="in">
+<h2>Router: file = layar, dan guard menentukan siapa boleh masuk</h2>
+<p>Expo Router membaca folder <code>src/app</code>. Nama file menjadi URL: <code>nasabah/[id].tsx</code> adalah layar <code>/nasabah/12</code>. Folder dalam kurung seperti <code>(app)</code> dan <code>(tabs)</code> adalah grup, tidak muncul di URL.</p>
+<div class="tree">src/app/
+├─ _layout.tsx           <i>root: database, auth, guard</i>
+├─ setup-admin.tsx       <i>hanya saat belum ada user</i>
+├─ login.tsx
+└─ (app)/                <i>hanya setelah login</i>
+   ├─ _layout.tsx        <i>Stack + guard admin</i>
+   ├─ (tabs)/            <i>Beranda, Nasabah, Transaksi, Akun</i>
+   ├─ nasabah/[id].tsx, nasabah/form.tsx
+   ├─ setoran/baru.tsx, penarikan/baru.tsx
+   ├─ transaksi/[id].tsx
+   ├─ akun/ganti-password.tsx
+   └─ admin/             <i>jenis-sampah, users, laporan</i></div>
+<p>Root layout membuka database (dan menjalankan migrasi), lalu menyediakan data login ke semua layar:</p>
+<div class="code"><div class="bar"><span>src/app/_layout.tsx</span><button type="button" class="copy">Salin</button></div><pre><code>export default function RootLayout() {
+  const colorScheme = useColorScheme();
+  return (
+    &lt;ThemeProvider value={colorScheme === &#x27;dark&#x27; ? DarkTheme : DefaultTheme}&gt;
+      &lt;SQLiteProvider databaseName=&quot;bank-sampah.db&quot; onInit={(raw) =&gt; migrate(adaptDb(raw))}&gt;
+        &lt;AuthProvider&gt;
+          &lt;SplashController /&gt;
+          &lt;RootNavigator /&gt;
+        &lt;/AuthProvider&gt;
+      &lt;/SQLiteProvider&gt;
+    &lt;/ThemeProvider&gt;
+  );
+}</code></pre></div>
+<p><code>Stack.Protected</code> hanya menampilkan layar yang <code>guard</code>-nya <code>true</code>. Status login (<code>needs-setup</code>, <code>signed-out</code>, <code>signed-in</code>) menentukan layar mana yang bisa dibuka:</p>
+<div class="code"><div class="bar"><span>src/app/_layout.tsx</span><button type="button" class="copy">Salin</button></div><pre><code>function RootNavigator() {
+  const { status } = useAuth();
+  return (
+    &lt;Stack screenOptions={{ headerShown: false }}&gt;
+      &lt;Stack.Protected guard={status === &#x27;needs-setup&#x27;}&gt;
+        &lt;Stack.Screen name=&quot;setup-admin&quot; /&gt;
+      &lt;/Stack.Protected&gt;
+      &lt;Stack.Protected guard={status === &#x27;signed-out&#x27;}&gt;
+        &lt;Stack.Screen name=&quot;login&quot; /&gt;
+      &lt;/Stack.Protected&gt;
+      &lt;Stack.Protected guard={status === &#x27;signed-in&#x27;}&gt;
+        &lt;Stack.Screen name=&quot;(app)&quot; /&gt;
+      &lt;/Stack.Protected&gt;
+    &lt;/Stack&gt;
+  );
+}</code></pre></div>
+<p>Di dalam <code>(app)</code>, grup <code>admin</code> dikunci untuk role admin saja:</p>
+<div class="code"><div class="bar"><span>src/app/(app)/_layout.tsx</span><button type="button" class="copy">Salin</button></div><pre><code>export default function AppLayout() {
+  const { user } = useAuth();
+  return (
+    &lt;Stack&gt;
+      &lt;Stack.Screen name=&quot;(tabs)&quot; options={{ headerShown: false }} /&gt;
+      &lt;Stack.Screen name=&quot;akun/ganti-password&quot; options={{ title: &#x27;Ganti Password&#x27; }} /&gt;
+      &lt;Stack.Screen name=&quot;nasabah/[id]&quot; options={{ title: &#x27;Detail Nasabah&#x27; }} /&gt;
+      &lt;Stack.Screen name=&quot;nasabah/form&quot; options={{ title: &#x27;Form Nasabah&#x27; }} /&gt;
+      &lt;Stack.Screen name=&quot;setoran/baru&quot; options={{ title: &#x27;Setoran Baru&#x27; }} /&gt;
+      &lt;Stack.Screen name=&quot;penarikan/baru&quot; options={{ title: &#x27;Penarikan Baru&#x27; }} /&gt;
+      &lt;Stack.Screen name=&quot;transaksi/[id]&quot; options={{ title: &#x27;Detail Transaksi&#x27; }} /&gt;
+      &lt;Stack.Protected guard={user?.role === &#x27;admin&#x27;}&gt;
+        &lt;Stack.Screen name=&quot;admin&quot; options={{ headerShown: false }} /&gt;
+      &lt;/Stack.Protected&gt;
+    &lt;/Stack&gt;
+  );
+}</code></pre></div>
+</div></section>
+
+<section id="bisnis" class="band"><div class="in">
+<h2>Logika bisnis: setiap aturan ada di service</h2>
+<p>Pola setiap fungsi service sama: cek hak akses, validasi input, lalu kerjakan di dalam transaksi. Kalau ada yang salah, service melempar <code>AppError</code> dengan kode (<code>VALIDATION</code>, <code>FORBIDDEN</code>, <code>INSUFFICIENT_BALANCE</code>, ...) dan pesan Bahasa Indonesia yang langsung ditampilkan ke user.</p>
+<h3>Hak akses</h3>
+<div class="code"><div class="bar"><span>src/features/auth/permissions.ts</span><button type="button" class="copy">Salin</button></div><pre><code>const ADMIN_ONLY: Action[] = [&#x27;jenisSampah.manage&#x27;, &#x27;transaksi.void&#x27;, &#x27;laporan.view&#x27;, &#x27;user.manage&#x27;];
+
+const ALLOWED: Record&lt;Role, (action: Action) =&gt; boolean&gt; = {
+  admin: () =&gt; true,
+  petugas: (action) =&gt; !ADMIN_ONLY.includes(action),
+};
+
+export function can(actor: Actor, action: Action): boolean {
+  return ALLOWED[actor.role](action);
+}
+
+export function assertCan(actor: Actor, action: Action): void {</code></pre></div>
+<div class="code"><div class="bar"><span>src/features/auth/permissions.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export function assertCan(actor: Actor, action: Action): void {
+  if (!can(actor, action)) {
+    throw new AppError(&#x27;FORBIDDEN&#x27;, &#x27;Anda tidak memiliki akses untuk aksi ini.&#x27;);
+  }
+}</code></pre></div>
+<h3>Penarikan: saldo dicek di dalam transaksi</h3>
+<p>Cek saldo dan insert terjadi dalam satu transaksi. Jadi dua penarikan yang hampir bersamaan tidak bisa membuat saldo minus.</p>
+<div class="code"><div class="bar"><span>src/features/transaksi/service.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export async function createPenarikan(db: Db, actor: Actor, input: PenarikanInput, now = new Date()): Promise&lt;number&gt; {
+  assertCan(actor, &#x27;transaksi.create&#x27;);
+  if (!Number.isSafeInteger(input.nominal) || input.nominal &lt;= 0) {
+    throw validation({ nominal: &#x27;Nominal harus lebih dari 0&#x27; });
+  }
+  const catatan = cleanCatatan(input.catatan);
+
+  let id = 0;
+  await db.withTransactionAsync(async () =&gt; {
+    await assertNasabahAktif(db, input.nasabahId);
+    const saldo = await getSaldo(db, input.nasabahId);
+    if (input.nominal &gt; saldo) {
+      throw new AppError(&#x27;INSUFFICIENT_BALANCE&#x27;, `Saldo tidak cukup. Saldo saat ini ${formatRupiah(saldo)}.`);
+    }
+    const res = await db.runAsync(
+      &quot;INSERT INTO transaksi (nasabah_id, tipe, total, tanggal, catatan, petugas_id, status) VALUES (?, &#x27;penarikan&#x27;, ?, ?, ?, ?, &#x27;aktif&#x27;)&quot;,
+      [input.nasabahId, input.nominal, now.toISOString(), catatan, actor.id],
+    );
+    id = res.lastInsertRowId;
+  });
+  return id;
+}</code></pre></div>
+<h3>Void: membatalkan tanpa menghapus</h3>
+<p>Setoran hanya boleh dibatalkan kalau saldo nasabah tidak jadi minus. Contohnya, setoran Rp 10.000 yang uangnya sudah ditarik harus menunggu penarikannya dibatalkan dulu.</p>
+<div class="code"><div class="bar"><span>src/features/transaksi/service.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export async function voidTransaksi(db: Db, actor: Actor, id: number, reason: string, now = new Date()): Promise&lt;void&gt; {
+  assertCan(actor, &#x27;transaksi.void&#x27;);
+  const trimmed = reason.trim();
+  if (trimmed.length &lt; 5) throw validation({ reason: &#x27;Alasan minimal 5 karakter&#x27; });
+
+  await db.withTransactionAsync(async () =&gt; {
+    const t = await db.getFirstAsync&lt;{ nasabah_id: number; tipe: TipeTransaksi; total: number; status: StatusTransaksi }&gt;(
+      &#x27;SELECT nasabah_id, tipe, total, status FROM transaksi WHERE id = ?&#x27;,
+      [id],
+    );
+    if (!t) throw new AppError(&#x27;NOT_FOUND&#x27;, NOT_FOUND_MESSAGE);
+    if (t.status !== &#x27;aktif&#x27;) throw new AppError(&#x27;CONFLICT&#x27;, &#x27;Transaksi sudah dibatalkan.&#x27;);
+    if (t.tipe === &#x27;setoran&#x27;) {
+      const saldo = await getSaldo(db, t.nasabah_id);
+      if (saldo - t.total &lt; 0) {
+        throw new AppError(&#x27;INSUFFICIENT_BALANCE&#x27;, &#x27;Saldo tidak cukup. Batalkan penarikan terkait terlebih dahulu.&#x27;);
+      }
+    }
+    await db.runAsync(
+      &quot;UPDATE transaksi SET status = &#x27;dibatalkan&#x27;, void_by = ?, void_reason = ?, void_at = ? WHERE id = ?&quot;,
+      [actor.id, trimmed, now.toISOString(), id],
+    );
+  });
+}</code></pre></div>
+<p>Subtotal dihitung dari gram dan harga per kg, dibulatkan ke rupiah terdekat:</p>
+<div class="code"><div class="bar"><span>src/features/transaksi/calc.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export function hitungSubtotal(beratGram: number, hargaPerKg: number): number {
+  return Math.round((beratGram * hargaPerKg) / 1000);
+}</code></pre></div>
+<h3>Transaksi dijalankan satu per satu</h3>
+<p><code>withTransactionAsync</code> dari expo-sqlite tidak eksklusif. Karena itu semua transaksi dimasukkan ke antrian. Akibatnya, <b>jangan pernah memanggil <code>withTransactionAsync</code> di dalam transaksi lain</b>: antriannya akan saling menunggu (deadlock).</p>
+<div class="code"><div class="bar"><span>src/db/serialize.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export function serializeTransactions(db: Db): Db {
+  let tail: Promise&lt;unknown&gt; = Promise.resolve();
+  return {
+    execAsync: (sql) =&gt; db.execAsync(sql),
+    runAsync: (sql, params) =&gt; db.runAsync(sql, params),
+    getFirstAsync: (sql, params) =&gt; db.getFirstAsync(sql, params),
+    getAllAsync: (sql, params) =&gt; db.getAllAsync(sql, params),
+    withTransactionAsync(task) {
+      const run = tail.then(() =&gt; db.withTransactionAsync(task));
+      tail = run.catch(() =&gt; undefined);
+      return run;
+    },
+  };
+}</code></pre></div>
+<div class="code"><div class="bar"><span>src/hooks/use-db.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export function useDb(): Db {
+  const raw = useSQLiteContext();
+  let db = cache.get(raw);
+  if (!db) {
+    db = adaptDb(raw);
+    cache.set(raw, db);
+  }
+  return db;
+}</code></pre></div>
+</div></section>
+
+<section id="auth" class="band"><div class="in">
+<h2>Login: password di-hash, sesi disimpan aman</h2>
+<ol class="steps">
+<li><b class="n">1</b><span>Saat user dibuat, aplikasi membuat <code>salt</code> acak 16 byte, lalu menyimpan hasil hash, bukan password aslinya.</span></li>
+<li><b class="n">2</b><span>Saat login, password yang diketik di-hash dengan salt yang sama, lalu hasilnya dibandingkan. Salah 5 kali berturut-turut mengunci login selama 30 detik.</span></li>
+<li><b class="n">3</b><span>Kalau berhasil, hanya <code>user_id</code> yang disimpan di <code>expo-secure-store</code>. Saat aplikasi dibuka lagi, user dimuat ulang dari database. User yang sudah dinonaktifkan langsung keluar.</span></li>
+</ol>
+<div class="code"><div class="bar"><span>src/features/auth/hashing.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export async function hashPassword(
+  hasher: Hasher,
+  password: string,
+  salt: string,
+  iterations = HASH_ITERATIONS,
+): Promise&lt;string&gt; {
+  let h = salt + password;
+  for (let i = 0; i &lt; iterations; i++) h = await hasher.sha256Hex(h);
+  return h;
+}</code></pre></div>
+<p>Keterbatasan: <code>expo-crypto</code> hanya menyediakan SHA-256, tidak ada bcrypt atau argon2. SHA-256 yang diulang 1000 kali cukup untuk tugas ini, tapi tidak disarankan untuk produksi.</p>
+</div></section>
+
+<section id="ui" class="band"><div class="in">
+<h2>Pola layar: semua aksi lewat useAction</h2>
+<p>Layar tidak memanggil <code>Alert</code> sendiri untuk error. <code>useAction</code> mengurus tombol loading, mencegah klik ganda, menampilkan konfirmasi, dan mengubah error menjadi pesan. Error validasi per field dilempar balik supaya bisa ditampilkan di bawah input.</p>
+<div class="code"><div class="bar"><span>src/hooks/use-action.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export function useAction() {
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
+
+  const run = useCallback(async &lt;T,&gt;(fn: () =&gt; Promise&lt;T&gt;, opts?: RunOptions): Promise&lt;T | undefined&gt; =&gt; {
+    if (busy.current) return undefined;
+    busy.current = true;
+    try {
+      if (opts?.confirm &amp;&amp; !(await confirmDialog(opts.confirm.title, opts.confirm.message))) return undefined;
+      setPending(true);
+      return await fn();
+    } catch (e) {
+      if (e instanceof AppError &amp;&amp; e.fieldErrors) throw e;
+      Alert.alert(&#x27;Gagal&#x27;, toUserMessage(e));
+      return undefined;
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }, []);
+
+  return { pending, run };
+}</code></pre></div>
+<p>Contoh pemakaian di layar Penarikan Baru:</p>
+<div class="code"><div class="bar"><span>src/app/(app)/penarikan/baru.tsx</span><button type="button" class="copy">Salin</button></div><pre><code>async function submit() {
+  if (!user || !nasabah || parsed === null) return;
+  setErrors({});
+  try {
+    const id = await run(() =&gt; createPenarikan(db, user, { nasabahId: nasabah.id, nominal: parsed, catatan }));
+    if (id === undefined) return;
+    router.replace({ pathname: &#x27;/nasabah/[id]&#x27;, params: { id: String(nasabah.id) } });
+  } catch (e) {
+    if (e instanceof AppError &amp;&amp; e.fieldErrors) setErrors(e.fieldErrors);
+    else throw e;
+  }
+}</code></pre></div>
+<p>Untuk membaca data, layar memakai <code>useFocusQuery</code>: query diulang setiap kali layar kembali dibuka, jadi saldo dan daftar selalu segar setelah menyimpan sesuatu.</p>
+</div></section>
+
+<section id="test" class="band"><div class="in">
+<h2>Testing: logika dites dengan SQLite sungguhan di laptop</h2>
+<p>Test memakai <code>node:sqlite</code> bawaan Node sebagai pengganti expo-sqlite. Skemanya sama, migrasinya sama, dan dibungkus antrian yang sama, jadi perilakunya mirip dengan di HP. Layar tidak dites otomatis; untuk itu ada checklist uji manual di <code>README.md</code>.</p>
+<div class="code"><div class="bar"><span>test/node-db.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export async function createTestDb(): Promise&lt;Db&gt; {
+  const raw = new DatabaseSync(&#x27;:memory:&#x27;);
+  const db: Db = {
+    async execAsync(sql) {
+      raw.exec(sql);
+    },
+    async runAsync(sql, params = []) {
+      const r = raw.prepare(sql).run(...params);
+      return { lastInsertRowId: Number(r.lastInsertRowid), changes: Number(r.changes) };
+    },
+    async getFirstAsync&lt;T&gt;(sql: string, params: SQLParam[] = []) {
+      return (raw.prepare(sql).get(...params) as T | undefined) ?? null;
+    },
+    async getAllAsync&lt;T&gt;(sql: string, params: SQLParam[] = []) {
+      return raw.prepare(sql).all(...params) as T[];
+    },
+    async withTransactionAsync(task) {
+      raw.exec(&#x27;BEGIN&#x27;);
+      try {
+        await task();
+        raw.exec(&#x27;COMMIT&#x27;);
+      } catch (e) {
+        raw.exec(&#x27;ROLLBACK&#x27;);
+        throw e;
+      }
+    },
+  };
+  await migrate(db);
+  return serializeTransactions(db);
+}</code></pre></div>
+<p>Contoh test: setoran dengan dua jenis sampah, lalu harga diubah, dan total setoran lama harus tetap.</p>
+<div class="code"><div class="bar"><span>src/features/transaksi/__tests__/service.test.ts</span><button type="button" class="copy">Salin</button></div><pre><code>test(&#x27;setoran multi-item: total, snapshot harga, saldo&#x27;, async () =&gt; {
+  const s = await setup();
+  const id = await createSetoran(s.db, s.petugas, { nasabahId: s.nasabah.id, items: [
+    { jenisSampahId: s.plastik.id, beratGram: 2500 }, { jenisSampahId: s.kertas.id, beratGram: 5000 }] });
+  const d = await getTransaksiDetail(s.db, id);
+  expect(d).toMatchObject({ tipe: &#x27;setoran&#x27;, total: 17500, status: &#x27;aktif&#x27;, petugasNama: s.petugas.nama });
+  expect(d.items.map((i) =&gt; i.subtotal)).toEqual([10000, 7500]); // urut nama: Kertas, Plastik
+  expect(await getSaldo(s.db, s.nasabah.id)).toBe(17500);
+  await updateJenisSampah(s.db, s.admin, s.plastik.id, { nama: &#x27;Plastik&#x27;, hargaPerKg: 9999 });
+  expect((await getTransaksiDetail(s.db, id)).total).toBe(17500);
+});</code></pre></div>
+<p>Laporan memakai batas bulan menurut jam lokal, karena itu test dijalankan dengan <code>TZ=Asia/Jakarta</code>:</p>
+<div class="code"><div class="bar"><span>src/features/laporan/service.ts</span><button type="button" class="copy">Salin</button></div><pre><code>export function monthRange(year: number, month: number): { startIso: string; endIso: string } {
+  return {
+    startIso: new Date(year, month - 1, 1).toISOString(),
+    endIso: new Date(year, month, 1).toISOString(),
+  };
+}</code></pre></div>
+</div></section>
+
+<section id="aturan" class="band"><div class="in">
+<h2>Aturan main saat menambah kode</h2>
+<div class="rules">
+<div><b>SQL hanya di service</b>Layar memanggil fungsi di <code>src/features</code>, tidak pernah <code>db.runAsync</code> langsung.</div>
+<div><b>Selalu pakai parameter <code>?</code></b>Jangan menyambung input user ke string SQL.</div>
+<div><b>Cek akses di service</b>Fitur khusus admin wajib memanggil <code>assertCan</code>, walaupun layarnya sudah disembunyikan.</div>
+<div><b>Tidak ada transaksi bersarang</b>Fungsi yang dipanggil di dalam transaksi harus berupa query biasa, seperti <code>getSaldo</code>.</div>
+<div><b>Pakai expo install</b>Tambah library dengan <code>npx expo install</code> supaya versinya cocok dengan SDK 58.</div>
+<div><b>Cek sebelum commit</b><code>npm test</code>, <code>npx tsc --noEmit</code>, dan <code>npx expo lint</code> harus bersih.</div>
+</div>
+<p style="margin-top:24px;color:var(--sl)">Dokumen lengkap: spec di <code>docs/superpowers/specs/2026-12-20-bank-sampah-design.md</code> dan rencana implementasi di <code>docs/superpowers/plans/</code>.</p>
+</div></section>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      const t = b.closest('.code').querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Tersalin'; }
+      catch { b.textContent = 'Gagal menyalin'; }
+      setTimeout(() => { b.textContent = 'Salin'; }, 1500);
+    });
+  }
+}
+</script>
+</body>
+</html>
