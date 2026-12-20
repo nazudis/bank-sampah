@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
+import { serializeTransactions } from '../src/db/serialize';
 import { migrate } from '../src/db/migrations';
 import type { Db, SQLParam } from '../src/db/types';
 
@@ -31,5 +32,5 @@ export async function createTestDb(): Promise<Db> {
     },
   };
   await migrate(db);
-  return db;
+  return serializeTransactions(db);
 }

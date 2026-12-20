@@ -7,6 +7,7 @@ import {
   countUsers,
   createPetugas,
   getActiveUser,
+  isUsernameUnique,
   listUsers,
   login,
   resetPassword,
@@ -168,6 +169,8 @@ test('dua setupAdmin bersamaan: hanya satu yang berhasil', async () => {
   ]);
   expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
   expect(await countUsers(db)).toBe(1);
+  const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+  expect(rejected.reason).toMatchObject({ code: 'CONFLICT' });
 });
 
 test('dua createPetugas bersamaan dengan username sama: hanya satu baris', async () => {
@@ -180,7 +183,27 @@ test('dua createPetugas bersamaan dengan username sama: hanya satu baris', async
   ]);
   expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
   const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
-  expect(rejected.reason).toBeDefined();
+  expect(rejected.reason).toMatchObject({
+    code: 'VALIDATION',
+    fieldErrors: { username: 'Username sudah dipakai' },
+  });
   const row = await db.getFirstAsync<{ n: number }>("SELECT COUNT(*) AS n FROM users WHERE username = 'budi'");
   expect(row?.n).toBe(1);
+});
+
+test('isUsernameUnique mengenali error UNIQUE username asli, bukan error lain', async () => {
+  const db = await createTestDb();
+  await seedAdmin(db);
+  const insert = (username: string, nama: string | null) =>
+    db.runAsync(
+      "INSERT INTO users (nama, username, password_hash, salt, role, aktif, created_at) VALUES (?, ?, 'h', 's', 'admin', 1, 'x')",
+      [nama, username],
+    );
+  const dupErr = await insert('ADMIN', 'Dup').catch((e) => e);
+  expect(isUsernameUnique(dupErr)).toBe(true);
+  const nullErr = await insert('lain', null).catch((e) => e);
+  expect(nullErr).toBeDefined();
+  expect(isUsernameUnique(nullErr)).toBe(false);
+  expect(isUsernameUnique(new Error('boom'))).toBe(false);
+  expect(isUsernameUnique(null)).toBe(false);
 });

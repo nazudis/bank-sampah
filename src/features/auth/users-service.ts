@@ -55,7 +55,7 @@ export async function countUsers(db: Db): Promise<number> {
   return row?.n ?? 0;
 }
 
-function isUsernameUnique(e: unknown): boolean {
+export function isUsernameUnique(e: unknown): boolean {
   const msg = (e as { message?: unknown } | null)?.message;
   return typeof msg === 'string' && /UNIQUE constraint failed: users\.username/i.test(msg);
 }
