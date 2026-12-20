@@ -19,7 +19,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => {
     SplashScreen.hide();
   }, []);
-  const message = error instanceof AppError ? toUserMessage(error) : 'Gagal membuka database.';
+  const message = error instanceof AppError ? toUserMessage(error) : 'Terjadi kesalahan, coba lagi.';
   return (
     <ThemedView style={styles.error}>
       <ThemedText type="subtitle">Terjadi masalah</ThemedText>

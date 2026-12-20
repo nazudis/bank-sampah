@@ -48,6 +48,7 @@ export default function NasabahScreen() {
         <FlatList
           data={data ?? []}
           keyExtractor={(n) => String(n.id)}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.list}
           ListEmptyComponent={loading ? undefined : <EmptyState message="Belum ada nasabah" />}
           renderItem={({ item }) => (

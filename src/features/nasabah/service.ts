@@ -95,21 +95,25 @@ export async function createNasabah(db: Db, actor: Actor, input: NasabahInput): 
 export async function updateNasabah(db: Db, actor: Actor, id: number, input: NasabahInput): Promise<Nasabah> {
   assertCan(actor, 'nasabah.manage');
   const v = normalize(input);
-  const res = await db.runAsync('UPDATE nasabah SET nama = ?, no_hp = ?, alamat = ? WHERE id = ?', [
-    v.nama,
-    v.noHp,
-    v.alamat,
-    id,
-  ]);
-  if (res.changes === 0) throw new AppError('NOT_FOUND', NOT_FOUND_MESSAGE);
+  await db.withTransactionAsync(async () => {
+    const res = await db.runAsync('UPDATE nasabah SET nama = ?, no_hp = ?, alamat = ? WHERE id = ?', [
+      v.nama,
+      v.noHp,
+      v.alamat,
+      id,
+    ]);
+    if (res.changes === 0) throw new AppError('NOT_FOUND', NOT_FOUND_MESSAGE);
+  });
   return getNasabah(db, id);
 }
 
 export async function setNasabahAktif(db: Db, actor: Actor, id: number, aktif: boolean): Promise<void> {
   assertCan(actor, 'nasabah.manage');
   if (aktif) {
-    const res = await db.runAsync('UPDATE nasabah SET aktif = 1 WHERE id = ?', [id]);
-    if (res.changes === 0) throw new AppError('NOT_FOUND', NOT_FOUND_MESSAGE);
+    await db.withTransactionAsync(async () => {
+      const res = await db.runAsync('UPDATE nasabah SET aktif = 1 WHERE id = ?', [id]);
+      if (res.changes === 0) throw new AppError('NOT_FOUND', NOT_FOUND_MESSAGE);
+    });
     return;
   }
   await db.withTransactionAsync(async () => {

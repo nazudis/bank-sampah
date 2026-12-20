@@ -27,3 +27,13 @@ test('CHECK constraint menolak total 0 dan nama jenis sampah unik tanpa beda hur
   await expect(db.runAsync("INSERT INTO jenis_sampah (nama, harga_per_kg) VALUES ('plastik', 2000)")).rejects.toThrow();
   await expect(db.runAsync("INSERT INTO jenis_sampah (nama, harga_per_kg) VALUES ('Kertas', 0)")).rejects.toThrow();
 });
+
+test('migrate dijalankan dua kali tidak menghapus data dan versi tetap', async () => {
+  const db = await createTestDb();
+  await db.runAsync("INSERT INTO jenis_sampah (nama, harga_per_kg) VALUES ('Plastik', 3000)");
+  await migrate(db);
+  await migrate(db);
+  const rows = await db.getAllAsync<{ nama: string }>('SELECT nama FROM jenis_sampah');
+  expect(rows).toEqual([{ nama: 'Plastik' }]);
+  expect((await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(DATABASE_VERSION);
+});

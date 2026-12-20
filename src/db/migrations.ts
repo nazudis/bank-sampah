@@ -60,9 +60,15 @@ export async function migrate(db: Db): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const current = row?.user_version ?? 0;
   if (current < 1) {
-    await db.execAsync(SCHEMA_V1);
-  }
-  if (current < DATABASE_VERSION) {
-    await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
+    // Skema + user_version dalam satu transaksi agar migrasi atomik.
+    await db.execAsync('BEGIN');
+    try {
+      await db.execAsync(SCHEMA_V1);
+      await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
+      await db.execAsync('COMMIT');
+    } catch (e) {
+      await db.execAsync('ROLLBACK').catch(() => {});
+      throw e;
+    }
   }
 }

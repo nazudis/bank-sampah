@@ -42,6 +42,10 @@ export default function TransaksiDetailScreen() {
   async function submitVoid() {
     if (!user) return;
     setReasonError(undefined);
+    if (reason.trim().length < 5) {
+      setReasonError('Alasan minimal 5 karakter');
+      return;
+    }
     try {
       const done = await run(
         async () => {

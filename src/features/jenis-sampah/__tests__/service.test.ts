@@ -110,3 +110,16 @@ test('isJenisNamaUnique mengenali pesan UNIQUE jenis_sampah.nama', () => {
   expect(isJenisNamaUnique(new Error('UNIQUE constraint failed: users.username'))).toBe(false);
   expect(isJenisNamaUnique(null)).toBe(false);
 });
+
+test('hargaPerKg di atas batas maksimal ditolak, batas tepat diterima', async () => {
+  const { db, admin } = await setup();
+  await expect(createJenisSampah(db, admin, { nama: 'Emas', hargaPerKg: 10_000_001 })).rejects.toMatchObject({
+    code: 'VALIDATION',
+    fieldErrors: { hargaPerKg: 'Harga maksimal Rp 10.000.000 per kg' },
+  });
+  const ok = await createJenisSampah(db, admin, { nama: 'Perak', hargaPerKg: 10_000_000 });
+  await expect(updateJenisSampah(db, admin, ok.id, { nama: 'Perak', hargaPerKg: 10_000_001 })).rejects.toMatchObject({
+    code: 'VALIDATION',
+    fieldErrors: { hargaPerKg: 'Harga maksimal Rp 10.000.000 per kg' },
+  });
+});

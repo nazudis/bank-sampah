@@ -6,6 +6,7 @@ import type { JenisSampah, JenisSampahInput } from './types';
 
 type JenisRow = { id: number; nama: string; harga_per_kg: number; aktif: number };
 
+const MAX_HARGA_PER_KG = 10_000_000;
 const COLS = 'id, nama, harga_per_kg, aktif';
 const VALIDATION_MESSAGE = 'Periksa kembali isian Anda.';
 const NOT_FOUND_MESSAGE = 'Jenis sampah tidak ditemukan.';
@@ -26,6 +27,8 @@ function validateInput(input: JenisSampahInput): Record<string, string> {
   if (input.nama.trim() === '') errors.nama = 'Nama jenis sampah wajib diisi';
   if (!Number.isSafeInteger(input.hargaPerKg) || input.hargaPerKg <= 0) {
     errors.hargaPerKg = 'Harga per kg harus bilangan bulat lebih dari 0';
+  } else if (input.hargaPerKg > MAX_HARGA_PER_KG) {
+    errors.hargaPerKg = 'Harga maksimal Rp 10.000.000 per kg';
   }
   return errors;
 }
@@ -106,6 +109,8 @@ export async function updateJenisSampah(
 
 export async function setJenisSampahAktif(db: Db, actor: Actor, id: number, aktif: boolean): Promise<void> {
   assertCan(actor, 'jenisSampah.manage');
-  const res = await db.runAsync('UPDATE jenis_sampah SET aktif = ? WHERE id = ?', [aktif ? 1 : 0, id]);
-  if (res.changes === 0) throw new AppError('NOT_FOUND', NOT_FOUND_MESSAGE);
+  await db.withTransactionAsync(async () => {
+    const res = await db.runAsync('UPDATE jenis_sampah SET aktif = ? WHERE id = ?', [aktif ? 1 : 0, id]);
+    if (res.changes === 0) throw new AppError('NOT_FOUND', NOT_FOUND_MESSAGE);
+  });
 }

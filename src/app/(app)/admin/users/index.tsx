@@ -52,10 +52,13 @@ export default function UsersScreen() {
   async function submitReset(newPassword: string) {
     if (!me || !resetTarget) return undefined;
     const target = resetTarget;
-    const done = await run(async () => {
-      await resetPassword(db, expoHasher, me, target.id, newPassword);
-      return true;
-    });
+    const done = await run(
+      async () => {
+        await resetPassword(db, expoHasher, me, target.id, newPassword);
+        return true;
+      },
+      { confirm: { title: 'Reset password?', message: `Ganti password ${target.nama}?` } },
+    );
     if (done) {
       setResetTarget(null);
       Alert.alert('Berhasil', `Password ${target.nama} sudah diganti.`);

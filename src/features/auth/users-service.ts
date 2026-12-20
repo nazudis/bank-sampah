@@ -148,7 +148,9 @@ export async function changePassword(
 
   const salt = hasher.randomHex(16);
   const hash = await hashPassword(hasher, newPassword, salt);
-  await db.runAsync('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?', [hash, salt, actor.id]);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?', [hash, salt, actor.id]);
+  });
 }
 
 export async function listUsers(db: Db, actor: Actor): Promise<User[]> {
@@ -177,7 +179,9 @@ export async function resetPassword(
 
   const salt = hasher.randomHex(16);
   const hash = await hashPassword(hasher, newPassword, salt);
-  await db.runAsync('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?', [hash, salt, userId]);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?', [hash, salt, userId]);
+  });
 }
 
 export async function setUserAktif(db: Db, actor: Actor, userId: number, aktif: boolean): Promise<void> {
